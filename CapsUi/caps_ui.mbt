@@ -116,6 +116,15 @@ pub let cap_channel_sub : @Ui.SubService[
 ] = @Ui.SubService::make("caps/channel")
 
 ///|
+/// Namespace-scoped channel subscription `(ns, channel)` preventing
+/// cross-capability collisions when two capabilities emit on the same channel name.
+pub let cap_ns_channel_sub : @Ui.SubService[
+  (String, String),
+  Json,
+  @Ui.Provided[CapSessionCap],
+] = @Ui.SubService::make("caps/ns_channel")
+
+///|
 pub fn cap_session_layer(
   session : @CapSession.CapSession,
 ) -> @Ui.Layer[@Ui.Provided[CapSessionCap]] {
@@ -130,7 +139,14 @@ pub fn cap_session_layer(
   ) {
     session.subscribe(channel, emit)
   })
-  cmds.merge(subs)
+  let ns_subs : @Ui.Layer[@Ui.Provided[CapSessionCap]] = cap_ns_channel_sub.to_layer(fn(
+      req,
+      emit,
+    ) {
+      session.subscribe_ns(req.0, req.1, emit)
+    },
+  )
+  cmds.merge(subs).merge(ns_subs)
 }
 
 // ============================================================================
@@ -282,7 +298,7 @@ pub fn tray_layer(
     _u,
     emit,
   ) {
-    session.subscribe(@Tray.TRAY_CHANNEL, emit)
+    session.subscribe_ns("tray", @Tray.TRAY_CHANNEL, emit)
   })
   c1.merge(c2).merge(c3).merge(s1)
 }
@@ -337,7 +353,7 @@ pub fn hotkeys_layer(
     _u,
     emit,
   ) {
-    session.subscribe(@Hotkeys.HOTKEYS_CHANNEL, emit)
+    session.subscribe_ns("hotkeys", @Hotkeys.HOTKEYS_CHANNEL, emit)
   })
   c1.merge(c2).merge(s1)
 }
@@ -380,7 +396,12 @@ pub fn app_links_layer(
       _u,
       emit,
     ) {
-      session.subscribe(@AppLinks.DEEP_LINK_CHANNEL, emit, replay_backlog=true)
+      session.subscribe_ns(
+        "appLinks",
+        @AppLinks.DEEP_LINK_CHANNEL,
+        emit,
+        replay_backlog=true,
+      )
     },
   )
   c1.merge(s1)

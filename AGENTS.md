@@ -1,13 +1,12 @@
 # caps-ui (`mbt-caps-ui`)
 
-Module `opraying/caps-ui` (`supported_targets = "native+js"`): zero-FFI Effect UI service `Layer` bindings (`CapsUi`) and direct `MountedNativeRoot` lifecycle hooks (`CapsUiNative`) over `opraying/caps/CapSession`.
+Module `opraying/caps-ui` (`supported_targets = "native+js"`): zero-FFI Effect UI service `Layer` bindings (`CapsUi`) over `opraying/caps/CapSession`. (Native `MountedNativeRoot` and plugin host adapters live in `opraying/ui-native/{UiNativeCaps,UiNativePlugins}`.)
 
 ## Layout
 
-| Path            | Role                                                                          |
-| --------------- | ----------------------------------------------------------------------------- |
-| `CapsUi/`       | Pure `@Ui.CmdService` / `@Ui.SubService` / `@Ui.Layer` bindings over `CapSession` |
-| `CapsUiNative/` | `attach_cap_session` wiring `MountedNativeRoot` flush and dispose hooks       |
+| Path      | Role                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `CapsUi/` | Pure `@Ui.CmdService` / `@Ui.SubService` / `@Ui.Layer` bindings over `CapSession` |
 
 ## Invariants
 
@@ -19,12 +18,12 @@ Module `opraying/caps-ui` (`supported_targets = "native+js"`): zero-FFI Effect U
 
 | #  | Situation                | Command (from repo root) | Forbidden substitutes |
 | -- | ------------------------ | ------------------------ | --------------------- |
-| R3 | Whole-module check       | `moon check --deny-warn --target native CapsUi CapsUiNative` and `--target js CapsUi CapsUiNative` | skipping `--deny-warn` |
-| R4 | Unit tests               | `moon test -p opraying/caps-ui/CapsUi -p opraying/caps-ui/CapsUiNative --target native` and `--target js` | skipping js target |
+| R3 | Whole-module check       | `moon check --deny-warn --target native CapsUi` and `--target js CapsUi` | skipping `--deny-warn` |
+| R4 | Unit tests               | `moon test -p opraying/caps-ui/CapsUi --target native` and `--target js` | skipping js target |
 
 ## Guardrails
 
-- Guard `MountedNativeRoot` after-flush hooks against re-entrant recursive flushes when pumping capability events triggers UI updates.
+- Keep `opraying/caps-ui` strictly free of `ui-host`, `ui-kit`, `ui-native`, Hermes, and OS FFI imports.
 
 ## Workspace & Temporary Files
 
@@ -33,5 +32,5 @@ Module `opraying/caps-ui` (`supported_targets = "native+js"`): zero-FFI Effect U
 
 ## Development & Release Workflow
 
-- **Daily loop**: Edit -> `moon fmt` -> `moon info CapsUi CapsUiNative` -> `moon check --deny-warn` -> `moon test` (`native` + `js`) -> commit with Conventional Commits.
+- **Daily loop**: Edit -> `moon fmt` -> `moon info CapsUi` -> `moon check --deny-warn` -> `moon test` (`native` + `js`) -> commit with Conventional Commits.
 - **No manual versioning**: Never bump `moon.mod` `version`, tag `v*`, or run `moon publish` manually; milestones are automated in `mbt-workspace`.

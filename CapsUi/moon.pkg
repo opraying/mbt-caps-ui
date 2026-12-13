@@ -13,6 +13,8 @@ import {
   "opraying/caps-ui/CapsUi",
   "opraying/ui/Ui",
   "opraying/caps/CapSession",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
   "opraying/caps/CapBundle",
   "opraying/caps/CapError",
   "opraying/caps/Tray",

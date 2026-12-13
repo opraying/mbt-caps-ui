@@ -196,3 +196,88 @@ test "CapsUi layers isolate Clipboard and Tray per CapSession instance" {
   s1.close()
   s2.close()
 }
+
+///|
+test "cap_ns_channel_sub isolates same-named channels across namespaces in one CapSession" {
+  let sess = @CapSession.CapSession::memory()
+  let slot_a : @CapMount.CapSlot[Array[@CapMount.CapEvent]] = @CapMount.CapSlot::new(
+    "com.acme.alpha",
+  )
+  let slot_b : @CapMount.CapSlot[Array[@CapMount.CapEvent]] = @CapMount.CapSlot::new(
+    "com.acme.beta",
+  )
+  let mk = fn(ns : String) {
+    @CapMount.CapMount::new(
+      @CapTable.CapTable::new(ns, [], events=[
+        @CapTable.EventSpec::new("status", Str),
+      ]),
+      make_host=fn() { [] },
+      take_events=fn(q) {
+        let out = q.copy()
+        q.clear()
+        out
+      },
+      has_pending=fn(q) { !q.is_empty() },
+    )
+  }
+  assert_true(sess.try_mount(slot_a, mk("com.acme.alpha")) is Ok(_))
+  assert_true(sess.try_mount(slot_b, mk("com.acme.beta")) is Ok(_))
+
+  let seen_a : Array[String] = []
+  let seen_b : Array[String] = []
+  let mk_probe = fn(
+    ns : String,
+  ) -> @Ui.UiComp[
+    Array[String],
+    Int32,
+    Json,
+    @Ui.Provided[@CapsUi.CapSessionCap],
+  ] {
+    @Ui.UiComp::make(
+      "NsProbe",
+      init=fn(ctx) { ctx.set(0) },
+      update=fn(ctx, j) {
+        ctx.props().push(j.stringify())
+        ctx.set(ctx.model() + 1)
+      },
+      subscriptions=fn(_m, _p) {
+        [@CapsUi.cap_ns_channel_sub.subscribe((ns, "status"), fn(j) { j })]
+      },
+      view=fn(h, n) { h.text(n.to_string()) },
+    )
+  }
+  let root : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "NsRoot",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _m) { ctx.set(()) },
+    view=fn(h, _) {
+      @Ui.ViewBuilder::make("box").children([
+        h.child(
+          mk_probe("com.acme.alpha").provide(@CapsUi.cap_session_layer(sess)),
+          seen_a,
+          key="a",
+        ),
+        h.child(
+          mk_probe("com.acme.beta").provide(@CapsUi.cap_session_layer(sess)),
+          seen_b,
+          key="b",
+        ),
+      ])
+    },
+  )
+  let tree = @Ui.MountedTree::mount(root, (), @Ui.RuntimeContext::new())
+  ignore(tree.render())
+  sess
+  .host(slot_a)
+  .unwrap()
+  .push({ channel: "status", payload: Json::string("from-alpha"), })
+  sess
+  .host(slot_b)
+  .unwrap()
+  .push({ channel: "status", payload: Json::string("from-beta"), })
+  ignore(sess.pump())
+  assert_eq(seen_a, ["\"from-alpha\""])
+  assert_eq(seen_b, ["\"from-beta\""])
+  tree.dispose()
+  sess.close()
+}

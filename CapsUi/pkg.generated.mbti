@@ -20,6 +20,8 @@ pub let cap_dispatch_cmd : @Ui.CmdService[(String, String, Array[@HostValue.Host
 
 pub fn cap_error_from_host(@HostValue.HostError) -> @CapError.CapError
 
+pub let cap_ns_channel_sub : @Ui.SubService[(String, String), @json.Json, @Ui.Provided[CapSessionCap]]
+
 pub fn cap_session_layer(@CapSession.CapSession) -> @Ui.Layer[@Ui.Provided[CapSessionCap]]
 
 pub fn clipboard_layer(@CapSession.CapSession) -> @Ui.Layer[@Ui.Provided[ClipboardCap]]

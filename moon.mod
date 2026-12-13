@@ -14,13 +14,10 @@ preferred_target = "native"
 
 supported_targets = "native+js"
 
-description = "Zero-FFI Effect UI Layers (`opraying/ui`) and `MountedNativeRoot` attachment helpers (`opraying/ui-native`) over `opraying/caps/CapSession`."
+description = "Zero-FFI Effect UI Layers (`opraying/ui`) over `opraying/caps/CapSession`."
 
 import {
   "opraying/ui@0.6.1",
   "opraying/caps@0.4.2",
   "opraying/host-value@0.3.0",
-  "opraying/ui-host@0.1.69",
-  "opraying/ui-kit@0.7.33",
-  "opraying/ui-native@0.14.18",
 }
