@@ -21,5 +21,6 @@ import {
   "opraying/caps@0.4.2",
   "opraying/host-value@0.3.0",
   "opraying/ui-host@0.1.69",
+  "opraying/ui-kit@0.7.33",
   "opraying/ui-native@0.14.18",
 }

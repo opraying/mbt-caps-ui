@@ -1,0 +1,30 @@
+// Composable multi-layer third-party / feature plugin assembly across CapSession, UiHostSession, and UiKit.
+import {
+  "opraying/caps/CapMount",
+  "opraying/caps/CapSession",
+  "opraying/caps/CapTable",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-native/UiKitGuest",
+  "opraying/ui-native/UiKitHost",
+}
+
+import {
+  "opraying/caps/CapError",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapSession",
+  "opraying/caps/CapTable",
+  "opraying/caps-ui/CapsUi",
+  "opraying/caps-ui/CapsUiNative",
+  "opraying/caps-ui/CapsUiPlugins",
+  "opraying/host-value/HostValue",
+  "opraying/ui/Ui",
+  "opraying/ui-host/HostTesting",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-native/UiKitHost",
+  "opraying/ui-native/UiNativeReconciler",
+} for "test"
+
+supported_targets = "native+js"

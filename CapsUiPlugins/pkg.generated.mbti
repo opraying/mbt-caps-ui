@@ -1,0 +1,65 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-ui/CapsUiPlugins"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapSession",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-native/UiKitGuest",
+  "opraying/ui-native/UiKitHost",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct FeaturePlugin[Node] {
+  name : String
+  version : String
+  caps : Array[@CapMount.AnyMountedCap]
+  native_views : Array[(String, @UiHostCore.HostCustomViewSpec[Node])]
+  kit_defs : Array[(@UiKitAuthoring.ComponentRegistry) -> Result[Unit, @UiKitAuthoring.RegisterError]]
+  kit_handlers : Array[(String, @UiKitHost.KitComponentHandler)]
+  system_components : Array[String]
+}
+pub fn[Node] FeaturePlugin::new(name~ : String, version? : String, caps? : Array[@CapMount.AnyMountedCap], native_views? : Array[(String, @UiHostCore.HostCustomViewSpec[Node])], kit_defs? : Array[(@UiKitAuthoring.ComponentRegistry) -> Result[Unit, @UiKitAuthoring.RegisterError]], kit_handlers? : Array[(String, @UiKitHost.KitComponentHandler)], system_components? : Array[String]) -> Self[Node]
+
+pub struct PluginBundle[Node] {
+  // private fields
+}
+pub fn[Node] PluginBundle::add(Self[Node], FeaturePlugin[Node]) -> Result[Unit, PluginError]
+pub fn[Node] PluginBundle::build_kit_env(Self[Node], @UiHost.UiHostSession[Node], skin? : @UiKitSkinCore.Skin, strict? : Bool) -> Result[@UiKitAuthoring.KitEnv, PluginError]
+pub fn[Node] PluginBundle::cap_namespaces(Self[Node]) -> Array[String]
+pub fn[Node] PluginBundle::guest_kit_options(Self[Node], @UiHost.UiHostSession[Node], skin? : @UiKitSkinCore.Skin, strict? : Bool) -> Result[@UiKitGuest.GuestKitOptions, PluginError]
+pub fn[Node] PluginBundle::install_caps(Self[Node], @CapSession.CapSession, replace? : Bool) -> Result[Unit, PluginError]
+pub fn[Node] PluginBundle::install_views(Self[Node], @UiHost.UiHostSession[Node]) -> Unit
+pub fn[H : @UiHostCore.NativeViewHost] PluginBundle::install_views_on_host(Self[Int32], H, @UiHost.UiHostSession[Int32]?) -> Unit
+pub fn[Node] PluginBundle::kit_handler_tags(Self[Node]) -> Array[String]
+pub fn[Node] PluginBundle::native_view_names(Self[Node]) -> Array[String]
+pub fn[Node] PluginBundle::new() -> Self[Node]
+pub fn[Node] PluginBundle::plugin_names(Self[Node]) -> Array[String]
+pub fn[Node] PluginBundle::to_host_caps_dts(Self[Node], header? : String) -> String
+pub fn[Node] PluginBundle::to_mbt_js_facades(Self[Node]) -> Array[(String, String)]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PluginError {
+  InvalidPluginName(String)
+  DuplicatePlugin(String)
+  InvalidCapNamespace(String, String)
+  DuplicateCapNamespace(String)
+  InvalidNativeViewName(String)
+  DuplicateNativeView(String)
+  InvalidKitHandlerTag(String, @UiKitAuthoring.RegisterError)
+  DuplicateKitHandler(String)
+  CapMountFailed(String, String)
+  KitEnvError(@UiKitAuthoring.RegisterError)
+}
+
+// Type aliases
+
+// Traits
