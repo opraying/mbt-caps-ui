@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn[Node, Model, Msg] attach_cap_session(@UiNativeReconciler.MountedNativeRoot[Node, Model, Msg], @CapSession.CapSession, close_on_dispose? : Bool) -> AttachedCapSession
+pub fn[Node, Model, Msg] attach_cap_session(@UiNativeReconciler.MountedNativeRoot[Node, Model, Msg], @CapSession.CapSession, close_on_dispose? : Bool, bind_wake? : Bool) -> AttachedCapSession
 
 // Errors
 
