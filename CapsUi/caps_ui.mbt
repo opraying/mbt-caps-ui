@@ -62,6 +62,21 @@ fn expect_str(
   }
 }
 
+///|
+fn expect_opt_str(
+  ret : @HostValue.HostRet,
+  context : String,
+) -> String? raise @CapError.CapError {
+  match ret {
+    Str(s) => Some(s)
+    Null | Undef => None
+    other =>
+      raise @CapError.CapError::Io(
+        "\{context}: expected optional string return, got \{other}",
+      )
+  }
+}
+
 // ============================================================================
 // Phantom Capability Requirement Tags
 // ============================================================================
@@ -174,13 +189,16 @@ pub fn clipboard_layer(
   session : @CapSession.CapSession,
 ) -> @Ui.Layer[@Ui.Provided[ClipboardCap]] {
   let l1 : @Ui.Layer[@Ui.Provided[ClipboardCap]] = clipboard_read_cmd.to_layer_sync(_u => {
-      require_open(session)
-      (session.bundle().core.clipboard_read)()
+      expect_str(
+        dispatch_or_raise(session, "clipboard", "read", []),
+        "clipboard.read",
+      )
     },
   )
   let l2 : @Ui.Layer[@Ui.Provided[ClipboardCap]] = clipboard_write_cmd.to_layer_sync(text => {
-      require_open(session)
-      (session.bundle().core.clipboard_write)(text)
+      ignore(
+        dispatch_or_raise(session, "clipboard", "write", [Str(text)]),
+      )
     },
   )
   l1.merge(l2)
@@ -219,16 +237,18 @@ pub fn kv_layer(
   session : @CapSession.CapSession,
 ) -> @Ui.Layer[@Ui.Provided[KvCap]] {
   let l1 : @Ui.Layer[@Ui.Provided[KvCap]] = kv_get_cmd.to_layer_sync(key => {
-    require_open(session)
-    (session.bundle().core.kv_get)(key)
+    expect_opt_str(
+      dispatch_or_raise(session, "origin", "get", [Str(key)]),
+      "origin.get",
+    )
   })
   let l2 : @Ui.Layer[@Ui.Provided[KvCap]] = kv_set_cmd.to_layer_sync(pair => {
-    require_open(session)
-    (session.bundle().core.kv_set)(pair.0, pair.1)
+    ignore(
+      dispatch_or_raise(session, "origin", "set", [Str(pair.0), Str(pair.1)]),
+    )
   })
   let l3 : @Ui.Layer[@Ui.Provided[KvCap]] = kv_remove_cmd.to_layer_sync(key => {
-    require_open(session)
-    (session.bundle().core.kv_remove)(key)
+    ignore(dispatch_or_raise(session, "origin", "remove", [Str(key)]))
   })
   l1.merge(l2).merge(l3)
 }

@@ -281,3 +281,96 @@ test "cap_ns_channel_sub isolates same-named channels across namespaces in one C
   tree.dispose()
   sess.close()
 }
+
+///|
+priv enum KvMsg {
+  Set(String, String)
+  Get(String)
+  Remove(String)
+  Got(String?)
+  Done(String)
+  Failed(@CapError.CapError)
+}
+
+///|
+test "kv_layer routes through origin dispatch and respects session isolation" {
+  let s1 = @CapSession.CapSession::memory()
+  let s2 = @CapSession.CapSession::memory()
+  let log1 : Array[String] = []
+  let log2 : Array[String] = []
+  let kv_comp : @Ui.UiComp[
+    Array[String],
+    Int32,
+    KvMsg,
+    @Ui.Provided[@CapsUi.KvCap],
+  ] = @Ui.UiComp::make(
+    "KvProbe",
+    init=fn(ctx) { ctx.set(0) },
+    update=fn(ctx, msg) {
+      match msg {
+        Set(k, v) =>
+          ctx.run_one(
+            @CapsUi.kv_set_cmd.issue_match(
+              (k, v),
+              on_success=fn(_) { Done("set:" + k) },
+              on_failure=fn(e) { Failed(e) },
+            ),
+          )
+        Get(k) =>
+          ctx.run_one(
+            @CapsUi.kv_get_cmd.issue_match(
+              k,
+              on_success=fn(v) { Got(v) },
+              on_failure=fn(e) { Failed(e) },
+            ),
+          )
+        Remove(k) =>
+          ctx.run_one(
+            @CapsUi.kv_remove_cmd.issue_match(
+              k,
+              on_success=fn(_) { Done("rm:" + k) },
+              on_failure=fn(e) { Failed(e) },
+            ),
+          )
+        Got(Some(v)) => {
+          ctx.props().push("some:" + v)
+          ctx.set(ctx.model() + 1)
+        }
+        Got(None) => {
+          ctx.props().push("none")
+          ctx.set(ctx.model() + 1)
+        }
+        Done(tag) => {
+          ctx.props().push(tag)
+          ctx.set(ctx.model() + 1)
+        }
+        Failed(e) => {
+          ctx.props().push(e.to_string())
+          ctx.set(ctx.model())
+        }
+      }
+    },
+    view=fn(h, n) { h.text(n.to_string()) },
+  )
+  let t1 = @Ui.MountedTree::mount(
+    kv_comp.provide(@CapsUi.kv_layer(s1)),
+    log1,
+    @Ui.RuntimeContext::new(),
+  )
+  let t2 = @Ui.MountedTree::mount(
+    kv_comp.provide(@CapsUi.kv_layer(s2)),
+    log2,
+    @Ui.RuntimeContext::new(),
+  )
+  t1.send(Set("k", "v1"))
+  t1.send(Get("k"))
+  t2.send(Get("k"))
+  t1.send(Remove("k"))
+  t1.send(Get("k"))
+  assert_eq(log1, ["set:k", "some:v1", "rm:k", "none"])
+  assert_eq(log2, ["none"])
+  t1.dispose()
+  t2.dispose()
+  s1.close()
+  s2.close()
+}
