@@ -196,9 +196,7 @@ pub fn clipboard_layer(
     },
   )
   let l2 : @Ui.Layer[@Ui.Provided[ClipboardCap]] = clipboard_write_cmd.to_layer_sync(text => {
-      ignore(
-        dispatch_or_raise(session, "clipboard", "write", [Str(text)]),
-      )
+      ignore(dispatch_or_raise(session, "clipboard", "write", [Str(text)]))
     },
   )
   l1.merge(l2)

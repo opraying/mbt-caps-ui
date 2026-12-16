@@ -318,11 +318,11 @@ test "kv_layer routes through origin dispatch and respects session isolation" {
           )
         Get(k) =>
           ctx.run_one(
-            @CapsUi.kv_get_cmd.issue_match(
-              k,
-              on_success=fn(v) { Got(v) },
-              on_failure=fn(e) { Failed(e) },
-            ),
+            @CapsUi.kv_get_cmd.issue_match(k, on_success=fn(v) { Got(v) }, on_failure=fn(
+              e,
+            ) {
+              Failed(e)
+            }),
           )
         Remove(k) =>
           ctx.run_one(
