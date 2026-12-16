@@ -6,11 +6,12 @@ Module `opraying/caps-ui` (`supported_targets = "native+js"`): zero-FFI Effect U
 
 | Path      | Role                                                                          |
 | --------- | ----------------------------------------------------------------------------- |
-| `CapsUi/` | Pure `@Ui.CmdService` / `@Ui.SubService` / `@Ui.Layer` bindings over `CapSession` |
+| `CapsUi/`     | Pure `@Ui.CmdService` / `@Ui.SubService` / `@Ui.Layer` bindings over `CapSession` |
+| `PluginSpec/` | Pure zero-host `FeaturePlugin[Node]` & `NapiAddonDecl` descriptors (`opraying/caps` + `ui-core` + `ui-kit`) |
 
 ## Invariants
 
-- **Zero FFI and zero Hermes/WebGPU deps**: Neither package links native system frameworks or JS engines. `CapsUi` must depend only on `opraying/ui`, `opraying/host-value`, and `opraying/caps`.
+- **Zero FFI and zero Hermes/WebGPU deps**: Neither package links native system frameworks or JS engines. `CapsUi` must depend only on `opraying/ui`, `opraying/host-value`, and `opraying/caps`; `PluginSpec` adds only pure protocol/kit contracts (`opraying/ui-core`, `opraying/ui-kit`).
 - **Instance isolation**: Every layer captures an explicit `@CapSession.CapSession` handle and never reads process-global mutable capability state.
 - **No machine-local paths or credentials**: Resolve tools via `PATH` and env vars; never hardcode machine-local paths.
 
@@ -18,12 +19,12 @@ Module `opraying/caps-ui` (`supported_targets = "native+js"`): zero-FFI Effect U
 
 | #  | Situation                | Command (from repo root) | Forbidden substitutes |
 | -- | ------------------------ | ------------------------ | --------------------- |
-| R3 | Whole-module check       | `moon check --deny-warn --target native CapsUi` and `--target js CapsUi` | skipping `--deny-warn` |
-| R4 | Unit tests               | `moon test -p opraying/caps-ui/CapsUi --target native` and `--target js` | skipping js target |
+| R3 | Whole-module check       | `moon check --deny-warn --target native CapsUi PluginSpec` and `--target js CapsUi PluginSpec` | skipping `--deny-warn` |
+| R4 | Unit tests               | `moon test --target native CapsUi PluginSpec` and `--target js CapsUi PluginSpec` | skipping js target |
 
 ## Guardrails
 
-- Keep `opraying/caps-ui` strictly free of `ui-host`, `ui-kit`, `ui-native`, Hermes, and OS FFI imports.
+- Keep `opraying/caps-ui` strictly free of `ui-host`, `ui-native`, Hermes, and OS FFI imports.
 
 ## Workspace & Temporary Files
 

@@ -7,6 +7,7 @@
 ## Packages
 
 - `opraying/caps-ui/CapsUi` (`native+js`)
+- `opraying/caps-ui/PluginSpec` (`native+js`)
 
 ## Common Usage Patterns
 
