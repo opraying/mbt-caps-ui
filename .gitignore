@@ -3,3 +3,4 @@ _build/
 target/
 scratchpad/
 .DS_Store
+.direnv/
