@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/json",
   "opraying/caps/CapError",
   "opraying/caps/CapSession",
+  "opraying/caps/Window",
   "opraying/host-value/HostValue",
   "opraying/ui/Ui",
 }
@@ -48,6 +49,10 @@ pub let kv_remove_cmd : @Ui.CmdService[String, Unit, @CapError.CapError, @Ui.Pro
 
 pub let kv_set_cmd : @Ui.CmdService[(String, String), Unit, @CapError.CapError, @Ui.Provided[KvCap]]
 
+pub fn open_window(@Window.SecondaryWindowSpec, () -> @Ui.ViewNode[Unit, @Ui.NoEnv]) -> Result[String, String]
+
+pub fn set_window_presenter(WindowPresenter?) -> Unit
+
 pub let tray_create_cmd : @Ui.CmdService[(String, String?), Bool, @CapError.CapError, @Ui.Provided[TrayCap]]
 
 pub let tray_destroy_all_cmd : @Ui.CmdService[Unit, Bool, @CapError.CapError, @Ui.Provided[TrayCap]]
@@ -84,6 +89,8 @@ pub(all) struct KvCap {
 pub(all) struct TrayCap {
   unit : Unit
 }
+
+pub(all) struct WindowPresenter((String, () -> @Ui.ViewNode[Unit, @Ui.NoEnv]) -> Bool)
 
 // Type aliases
 
